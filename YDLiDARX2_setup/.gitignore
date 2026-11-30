@@ -1,0 +1,13 @@
+# ROS 2 colcon artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE & OS
+.vscode/
+.DS_Store
+*.swp
