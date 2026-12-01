@@ -1,0 +1,17 @@
+# ROS 2 colcon artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+build/
+install/
+log/
+
+# Arduino CLI build artifacts
+esp32_firmware/build/
+
+# Python / OS / IDE
+__pycache__/
+*.py[cod]
+.vscode/
+.DS_Store
+*.swp

@@ -1,0 +1,71 @@
+slam_toolbox:
+  ros__parameters:
+    # Ceres Optimization Engine
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: CauchyLoss
+
+    # ROS 2 Coordinate Frames (YDLIDAR X2 + EKF Odometry)
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan
+    use_map_saver: true
+    mode: mapping
+
+    # Real-Time Mapping (tuned for 250-pt 10Hz X2 + EKF/IMU over Wi-Fi)
+    debug_logging: false
+    throttle_scans: 1
+    transform_publish_period: 0.02
+    map_update_interval: 0.25
+    resolution: 0.03
+    restamp_tf: false
+    min_laser_range: 0.15
+    max_laser_range: 8.0
+    minimum_time_interval: 0.0
+    transform_timeout: 0.35
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+    enable_interactive_mode: true
+
+    # Motion Updates & Node Generation
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.10
+    minimum_travel_heading: 0.10
+    check_min_dist_and_heading_precisely: false
+    scan_buffer_size: 25
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.35
+    link_scan_maximum_distance: 2.0
+
+    # Loop Closure Constraints (re-localizes reliably when returning into mapped room)
+    do_loop_closing: true
+    loop_search_maximum_distance: 10.0
+    loop_match_minimum_chain_size: 3
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+
+    # Multi-Resolution Correlative Matching
+    correlation_search_space_dimension: 0.6
+    correlation_search_space_resolution: 0.015
+    correlation_search_space_smear_deviation: 0.06
+
+    # Loop Closure Search Space
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.05
+
+    # Scan Matcher Penalties (prevent pinwheel map collapse while trusting clean IMU yaw)
+    distance_variance_penalty: 0.45
+    angle_variance_penalty: 0.75
+    minimum_angle_penalty: 0.35
+    minimum_distance_penalty: 0.25
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.34907
+    coarse_angle_resolution: 0.01745
+    use_response_expansion: true
