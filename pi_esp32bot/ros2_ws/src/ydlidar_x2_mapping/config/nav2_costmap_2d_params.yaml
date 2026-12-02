@@ -21,7 +21,7 @@ local_costmap:
         enabled: true
         observation_sources: scan
         scan:
-          topic: /scan
+          topic: /scan_synced
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -49,7 +49,7 @@ global_costmap:
         enabled: true
         observation_sources: scan
         scan:
-          topic: /scan
+          topic: /scan_synced
           max_obstacle_height: 2.0
           clearing: true
           marking: true

@@ -45,19 +45,26 @@ def generate_launch_description():
         description='Path to RViz2 configuration file',
     )
 
+    time_sync_node = Node(
+        package='ydlidar_x2_mapping',
+        executable='sensor_time_sync.py',
+        name='sensor_time_sync',
+        output='screen',
+    )
+
     rf2o_node = Node(
         package='rf2o_laser_odometry',
         executable='rf2o_laser_odometry_node',
         name='rf2o_laser_odometry',
         output='screen',
         parameters=[{
-            'laser_scan_topic': '/scan',
+            'laser_scan_topic': '/scan_synced',
             'odom_topic': '/odom_rf2o',
             'publish_tf': False,
             'base_frame_id': 'base_link',
             'odom_frame_id': 'odom',
             'init_pose_from_topic': '',
-            'freq': 20.0,
+            'freq': 12.0,
         }],
     )
 
@@ -139,6 +146,7 @@ def generate_launch_description():
         declare_costmap_params,
         declare_ekf_params,
         declare_rviz_config,
+        time_sync_node,
         rf2o_node,
         ekf_node,
         slam_launch,

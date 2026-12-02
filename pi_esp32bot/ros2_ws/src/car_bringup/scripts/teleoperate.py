@@ -71,6 +71,14 @@ def main():
 
     print(HELP_TEXT)
     print(f'Speed (MAX): linear={node.linear_speed:.2f} m/s, angular={node.angular_speed:.2f} rad/s')
+    wait_start = time.monotonic()
+    while rclpy.ok() and node.pub.get_subscription_count() == 0 and (time.monotonic() - wait_start) < 1.5:
+        rclpy.spin_once(node, timeout_sec=0.05)
+    subs = node.pub.get_subscription_count()
+    if subs > 0:
+        print(f'/cmd_vel bridge connected ({subs} subscriber). Ready!')
+    else:
+        print('WARNING: No /cmd_vel subscriber detected yet (ensure robot_bringup is running on Pi).')
 
     last_dir_time = 0.0
     cur_lin = 0.0

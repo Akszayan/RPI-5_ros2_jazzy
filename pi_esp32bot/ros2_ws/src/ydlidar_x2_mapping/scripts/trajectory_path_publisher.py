@@ -77,14 +77,6 @@ class PathPublisherNode(Node):
         raw_x = t.transform.translation.x
         raw_y = t.transform.translation.y
 
-        if self.map_info:
-            ox = self.map_info.origin.position.x
-            oy = self.map_info.origin.position.y
-            mx = ox + self.map_info.width * self.map_info.resolution
-            my = oy + self.map_info.height * self.map_info.resolution
-            if not (ox - 1.0 <= raw_x <= mx + 1.0 and oy - 1.0 <= raw_y <= my + 1.0):
-                return
-
         if self.last_x is None:
             smooth_x = raw_x
             smooth_y = raw_y
@@ -92,14 +84,11 @@ class PathPublisherNode(Node):
             self._jump_counter = 0
         else:
             raw_jump = math.hypot(raw_x - self.last_x, raw_y - self.last_y)
-            if raw_jump > 0.50:
+            # Only reject extreme transient glitches (> 3.0 m); allow SLAM loop closures to update path cleanly
+            if raw_jump > 3.0:
                 self._jump_counter += 1
-                if self._jump_counter > 15:
-                    self.path_msg.poses.clear()
-                    self.last_x = raw_x
-                    self.last_y = raw_y
-                    self._jump_counter = 0
-                return
+                if self._jump_counter <= 10:
+                    return
             self._jump_counter = 0
 
             smooth_x = 0.85 * raw_x + 0.15 * self.last_x

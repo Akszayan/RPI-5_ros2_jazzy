@@ -48,11 +48,16 @@ class Esp32SerialBridge(Node):
 
         self._lock = threading.Lock()
         self._last_cmd_time = 0.0
+        self._start_time = time.monotonic()
+        self._last_rx_time = 0.0
+        self._warned_no_rx = False
         self._target_l = 0
         self._target_r = 0
         self._running = True
 
         self.ser = self._open_serial_no_reset(self.port, self.baudrate)
+        time.sleep(0.08)
+        self.ser.reset_input_buffer()
 
         imu_qos = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -72,6 +77,7 @@ class Esp32SerialBridge(Node):
         self.cmd_sub = self.create_subscription(Twist, '/cmd_vel', self.cmd_cb, cmd_qos)
 
         self.keepalive_timer = self.create_timer(0.04, self._keepalive_cb)
+        self.health_timer = self.create_timer(2.0, self._health_cb)
 
         self._reader_thread = threading.Thread(target=self._serial_reader_loop, daemon=True)
         self._reader_thread.start()
@@ -131,6 +137,14 @@ class Esp32SerialBridge(Node):
         self._last_cmd_time = time.monotonic()
         self._send_pwm(pwm_l, pwm_r)
 
+    def _health_cb(self):
+        now = time.monotonic()
+        if self._last_rx_time == 0.0 and (now - self._start_time) > 3.5 and not self._warned_no_rx:
+            self._warned_no_rx = True
+            self.get_logger().warn(
+                f'No data from ESP32 on {self.port} after 3.5s — check L298N / 18650 battery power!'
+            )
+
     def _keepalive_cb(self):
         if self._target_l == 0 and self._target_r == 0:
             return
@@ -156,6 +170,10 @@ class Esp32SerialBridge(Node):
             line = raw.decode('ascii', errors='ignore').strip()
             if not line:
                 continue
+            self._last_rx_time = time.monotonic()
+            if self._warned_no_rx:
+                self._warned_no_rx = False
+                self.get_logger().info('ESP32 serial stream active.')
 
             if line.startswith('I,'):
                 parts = line.split(',')

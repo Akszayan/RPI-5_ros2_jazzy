@@ -4,7 +4,9 @@ project(ydlidar_x2_mapping)
 find_package(ament_cmake REQUIRED)
 
 install(
-  PROGRAMS scripts/trajectory_path_publisher.py
+  PROGRAMS
+    scripts/sensor_time_sync.py
+    scripts/trajectory_path_publisher.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
